@@ -1,6 +1,8 @@
 from datetime import datetime as dt
 import time
 import keyboard
+from playsound import playsound
+
 
 def show_menu():
     print("WELCOME TO CLOCK!")
@@ -49,10 +51,18 @@ def alarm_func(alarm_time):
     while True:
         current_time= dt.now().strftime("%H:%M")
         if current_time >= alarm_time:
-            print(">\aALARM! IT'S TIME!")
-            break
+            print(">ALARM! IT'S TIME! press 's' to stop.")
+            while True:
+                playsound("music\\autumn_music.mp3")
+                if keyboard.wait('s'):
+                    time.sleep(0.1)
+                    print(">Alarm stopped.")
+                    break
+            break   
         time.sleep(1)
 
+alarm_time=alarm_input()
+alarm_func(alarm_time)
 
 def timer_input():
     while True:
