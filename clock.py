@@ -2,14 +2,15 @@ from datetime import datetime as dt
 import time
 import keyboard
 from playsound import playsound
+import curses
 
 
 def show_menu():
     print("WELCOME TO CLOCK!")
-    print(">0. CURRENT TIME")
-    print(">1. ALARM")
-    print(">2. TIMER")
-    print(">3. STOPWATCH")
+    print("> 0. CURRENT TIME")
+    print("> 1. ALARM")
+    print("> 2. TIMER")
+    print("> 3. STOPWATCH")
     
 
 def user_input():
@@ -61,8 +62,6 @@ def alarm_func(alarm_time):
             break   
         time.sleep(1)
 
-alarm_time=alarm_input()
-alarm_func(alarm_time)
 
 def timer_input():
     while True:
@@ -129,10 +128,81 @@ def timer(duration):
                 running = True
                 print("\n>TIMER RESUMED.")
                 time.sleep(0.3)
+
+
+def stopwatch(stdscr):
+    curses.curs_set(0)   # hide cursor
+    stdscr.nodelay(True)  #don't block waiting for key
+    stdscr.timeout(100)   #refresh every 100 ms
+
+
+    laps = [] 
+    start_time= None
+    running = False
+    elapsed_time = 0
+
+    while True:
+        stdscr.clear()
+
+        if running:
+            current_time = time.time() - start_time + elapsed_time
+        else:
+            current_time = elapsed_time
+
+        for i, lap_time in enumerate(laps, 1):
+            stdscr.addstr(8+i, 0, f"lap {i} : {lap_time}")
+
         
-def stopwatch():
-    pass
+        hrs , rem = divmod(int(current_time), 3600)
+        mins , secs = divmod(rem , 60)
+        
+
+        stdscr.addstr(0, 0, "===========STOPWATCH==========")
+        stdscr.addstr(2, 12, f"{hrs:02d}:{mins:02d}:{secs:02d}")
+        stdscr.addstr(4, 0, "==============================")
+        stdscr.addstr(6, 0, "> [S = START | P = PAUSE | R = RESUME | L = LAP | X = RESET | Q = QUIT ]")
+
+        stdscr.refresh()
+
+        try:
+            key = stdscr.getkey()
+        except:
+            key = None
+
+        if key:
+            key=key.lower()
+            if key == 's' and not running:
+                running = True
+                start_time = time.time()
+            elif key == 'p' and running:
+                running = False
+                elapsed_time += time.time() - start_time
+            elif key == 'r' and not running:
+                running = True
+                start_time = time.time()
+            elif key == 'l' :
+                laps.append( f"{hrs:02d}:{mins:02d}:{secs:02d}")
+            elif key == 'x' :
+                running = False
+                start_time = None
+                elapsed_time = 0
+                laps.clear()
+            elif key == 'q' :
+                break
 
 
 def main():
-    pass
+    show_menu()
+    choice = user_input()
+
+    if choice == 0:
+        current_time()
+    if choice == 1:
+        alarm_time = alarm_input()
+        alarm_func(alarm_time)
+    if choice == 2:
+        duration = timer_input()
+        timer(duration)
+    if choice == 3:
+        stopwatch()       
+        
