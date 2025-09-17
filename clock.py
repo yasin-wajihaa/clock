@@ -140,6 +140,9 @@ def stopwatch(stdscr):
     start_time= None
     running = False
     elapsed_time = 0
+    status_msg  = ""
+    status_time = 0
+    quit_flag = False
 
     while True:
         stdscr.clear()
@@ -152,7 +155,14 @@ def stopwatch(stdscr):
         for i, lap_time in enumerate(laps, 1):
             stdscr.addstr(8+i, 0, f"lap {i} : {lap_time}")
 
-        
+        if status_msg and (time.time() - status_time < 3):
+            if int(time.time() * 2) % 2 == 0:
+                stdscr.addstr(8, 0, status_msg)
+
+        if quit_flag and time.time() - status_time > 1:
+            break
+       
+
         hrs , rem = divmod(int(current_time), 3600)
         mins , secs = divmod(rem , 60)
         
@@ -177,9 +187,13 @@ def stopwatch(stdscr):
             elif key == 'p' and running:
                 running = False
                 elapsed_time += time.time() - start_time
+                status_msg = "PAUSED"
+                status_time = time.time()
             elif key == 'r' and not running:
                 running = True
                 start_time = time.time()
+                status_msg = "RESUMED"
+                status_time = time.time()
             elif key == 'l' :
                 laps.append( f"{hrs:02d}:{mins:02d}:{secs:02d}")
             elif key == 'x' :
@@ -187,8 +201,11 @@ def stopwatch(stdscr):
                 start_time = None
                 elapsed_time = 0
                 laps.clear()
-            elif key == 'q' :
-                break
+
+            elif key == 'q':
+                status_msg = "QUITTING STOPWATCH..."
+                status_time = time.time()
+                quit_flag = True
 
 
 def main():
@@ -205,4 +222,7 @@ def main():
         timer(duration)
     if choice == 3:
         stopwatch()       
+
+
+main()
         
